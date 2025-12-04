@@ -31,7 +31,7 @@ GitSage leverages UV's streamlined approach to Python package management and exe
 
 - Python 3.10 or higher
 - Git
-- A Groq API key
+- AWS Account with Bedrock access
 
 ### Installation
 
@@ -48,11 +48,27 @@ git clone https://github.com/PatrickKalkman/gitsage
 cd gitsage
 ```
 
-3. Configure your environment by creating a `.env` file in the project root:
+3. Configure your AWS credentials in a `.env` file:
 
 ```bash
-echo "GROQ_API_KEY=your-api-key-here" > .env
+# AWS Bedrock Configuration
+AWS_ACCESS_KEY_ID=your-access-key-id
+AWS_SECRET_ACCESS_KEY=your-secret-access-key
+AWS_DEFAULT_REGION=us-east-1
+
+# Bedrock Model Configuration
+# Use inference profile ARNs for on-demand access
+BEDROCK_MODEL_ID=arn:aws:bedrock:us-east-1:557690592597:inference-profile/us.meta.llama3-1-8b-instruct-v1:0
+BEDROCK_REGION=us-east-1
 ```
+
+**Available Models:**
+- **Meta Llama 3.1 8B:** `arn:aws:bedrock:us-east-1:557690592597:inference-profile/us.meta.llama3-1-8b-instruct-v1:0`
+- **Meta Llama 3.1 70B:** `arn:aws:bedrock:us-east-1:557690592597:inference-profile/us.meta.llama3-1-70b-instruct-v1:0`
+- **Meta Llama 3.2 3B:** `arn:aws:bedrock:us-east-1:557690592597:inference-profile/us.meta.llama3-2-3b-instruct-v1:0`
+- **Claude 3.5 Sonnet:** `arn:aws:bedrock:us-east-1:557690592597:inference-profile/us.anthropic.claude-3-5-sonnet-20241022-v2:0`
+
+Note: Model availability depends on your AWS account permissions and region.
 
 ### Running GitSage
 
@@ -68,9 +84,18 @@ For more control over the analysis process, GitSage supports additional paramete
 uv run python ./src/gitsage/workflow.py \
   --repo-path /path/to/your/repo \
   --output-dir release_notes \
-  --model mixtral-8x7b-32768 \
+  --model arn:aws:bedrock:us-east-1:557690592597:inference-profile/us.meta.llama3-1-8b-instruct-v1:0 \
+  --region us-east-1 \
   --verbose
 ```
+
+**Command-line Options:**
+
+- `--repo-path`: Path to the Git repository (default: current directory)
+- `--output-dir`: Output directory for release notes (default: release_notes)
+- `--model`: Bedrock model ID or inference profile ARN
+- `--region`: AWS region for Bedrock (default: us-east-1)
+- `--verbose`: Enable detailed logging
 
 The UV run command ensures all dependencies are properly resolved before execution, eliminating the need for separate virtual environment management steps.
 
@@ -119,7 +144,7 @@ This project is licensed under the MIT License - see the LICENSE file for detail
 GitSage builds upon several excellent open-source projects and services:
 
 - LangChain for LLM workflow management
-- Groq for language model services
+- AWS Bedrock for language model services
 - UV for Python package management
 - GitPython for repository interaction
 

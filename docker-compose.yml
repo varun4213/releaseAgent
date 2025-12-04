@@ -1,0 +1,83 @@
+version: '3.8'
+
+services:
+  gitsage-web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      # Backend environment
+      - PYTHONPATH=/app/src
+      - PYTHONUNBUFFERED=1
+      # AWS Bedrock configuration (from .env file)
+      - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
+      - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
+      - AWS_SESSION_TOKEN=${AWS_SESSION_TOKEN}
+      - AWS_DEFAULT_REGION=${AWS_DEFAULT_REGION:-us-east-1}
+      - BEDROCK_MODEL_ID=${BEDROCK_MODEL_ID:-arn:aws:bedrock:us-east-1:557690592597:inference-profile/us.meta.llama3-1-8b-instruct-v1:0}
+      - BEDROCK_REGION=${BEDROCK_REGION:-us-east-1}
+      # Application settings
+      - DEBUG=false
+      - LOG_LEVEL=info
+    volumes:
+      # Mount .env file for environment variables
+      - ./.env:/app/.env:ro
+      # Temporary directory for repository processing
+      - ./temp:/tmp
+      # Output directory for generated files
+      - ./output:/app/output
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    # Resource limits (since it's single user)
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+          cpus: '1.0'
+        reservations:
+          memory: 512M
+          cpus: '0.25'
+
+  # Optional: Redis for task queue (can be added later if needed)
+  # redis:
+  #   image: redis:7-alpine
+  #   ports:
+  #     - "6379:6379"
+  #   restart: unless-stopped
+  #   command: redis-server --appendonly yes
+  #   volumes:
+  #     - redis_data:/data
+
+networks:
+  default:
+    driver: bridge
+
+volumes:
+  # Optional: Named volumes for persistence
+  # redis_data:
+  temp:
+    driver: local
+  output:
+    driver: local
+
+# Development override (use: docker-compose -f docker-compose.yml -f docker-compose.dev.yml up)
+# docker-compose.dev.yml:
+# version: '3.8'
+# services:
+#   gitsage-web:
+#     build:
+#       target: development
+#     environment:
+#       - DEBUG=true
+#       - LOG_LEVEL=debug
+#     volumes:
+#       - ./src:/app/src
+#       - ./static:/app/static
+#     command: ["uvicorn", "src.api.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]

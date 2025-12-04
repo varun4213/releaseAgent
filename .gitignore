@@ -137,6 +137,23 @@ celerybeat.pid
 # Environments
 .env
 .venv
+
+# AWS Credentials
+.aws/
+*aws*credentials*
+*aws*config*
+bedrock_credentials.json
+aws_secret_access_key
+aws_access_key_id
+
+# Temporary directories
+temp/
+output/
+.cache/
+
+# Docker volumes
+volume/
+
 env/
 venv/
 ENV/

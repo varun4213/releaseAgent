@@ -1,0 +1,2 @@
+# Base requirements for GitSage (includes web dependencies)
+-r requirements-web.txt

@@ -4,12 +4,12 @@ from typing import List, Dict, Optional, Any
 from dataclasses import dataclass
 from datetime import datetime
 from loguru import logger
-from langchain.prompts import PromptTemplate
-from langchain_groq import ChatGroq
+from langchain_core.prompts import PromptTemplate
 from langchain_core.output_parsers import JsonOutputParser
 
 from gitsage.models.state import AgentState
 from gitsage.models.analysis import ImpactAnalysis
+from gitsage.models.bedrock_client import create_bedrock_llm
 
 
 @dataclass
@@ -170,8 +170,8 @@ async def analysis_node(state: AgentState) -> AgentState:
     """Execute the analysis node combining commit and technical context."""
     try:
         # Validate required state
-        if "groq_api_key" not in state:
-            raise ValueError("groq_api_key is required in AgentState")
+        if "aws_access_key_id" not in state:
+            raise ValueError("aws_access_key_id is required in AgentState")
         if "commits" not in state:
             raise ValueError("commits is required in AgentState")
         if "code_context" not in state:
@@ -181,7 +181,7 @@ async def analysis_node(state: AgentState) -> AgentState:
 
         logger.info("Executing Analysis Node")
         # Initialize LLM and chains
-        llm = ChatGroq(groq_api_key=state["groq_api_key"], model=state["model"])
+        llm = create_bedrock_llm(state)
 
         change_analyzer = (
             PromptTemplate(template=CHANGE_ANALYSIS_TEMPLATE, input_variables=["commit_info", "technical_context"])

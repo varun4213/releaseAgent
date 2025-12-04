@@ -17,7 +17,10 @@ class AgentState(TypedDict):
 
     # Input
     repo_path: str
-    groq_api_key: str
+    aws_access_key_id: str
+    aws_secret_access_key: str
+    aws_session_token: Optional[str]
+    bedrock_region: str
     model: str
 
     # CommitDiscovery Node Output

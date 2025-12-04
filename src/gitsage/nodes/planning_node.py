@@ -1,4 +1,4 @@
-"""Analysis Planning Node using LangChain and Groq for commit analysis."""
+"""Analysis Planning Node using LangChain and AWS Bedrock for commit analysis."""
 
 from typing import List, Optional, Any
 from dataclasses import dataclass
@@ -6,12 +6,12 @@ from datetime import datetime
 
 from loguru import logger
 from git import Repo, Commit
-from langchain.prompts import PromptTemplate
-from langchain_groq import ChatGroq
+from langchain_core.prompts import PromptTemplate
 from langchain_core.output_parsers import JsonOutputParser
 
 from gitsage.models.state import AgentState
 from gitsage.models.base import CommitInfo
+from gitsage.models.bedrock_client import create_bedrock_llm
 
 
 @dataclass
@@ -97,10 +97,10 @@ async def planning_node(state: AgentState) -> AgentState:
     logger.info("Executing Planning Node")
     try:
         # Initialize LLM and chains
-        if "groq_api_key" not in state:
-            raise ValueError("groq_api_key is required in AgentState")
+        if "aws_access_key_id" not in state:
+            raise ValueError("aws_access_key_id is required in AgentState")
 
-        llm = ChatGroq(groq_api_key=state["groq_api_key"], model=state["model"])
+        llm = create_bedrock_llm(state)
 
         message_analyzer = (
             PromptTemplate(template=MESSAGE_ANALYSIS_TEMPLATE, input_variables=["commit_message"])

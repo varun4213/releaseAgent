@@ -1,0 +1,20 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(uv run python:*)",
+      "Bash(source:*)",
+      "Bash(pip install:*)",
+      "Bash(docker-compose build:*)",
+      "Bash(tee:*)",
+      "Bash(while read:*)",
+      "Bash(do sed -i '1s/^\"\"\"\"\"\"\"\"\"\"\"\".*\"\"\"\"\"\"\"\"\"\"\"\"/\\/\\/ File header/' \"$file\" done echo \"Fixed Python docstrings in all TypeScript files\")",
+      "Bash(docker-compose:*)",
+      "Bash(curl:*)",
+      "Bash(docker exec:*)",
+      "Bash(docker inspect:*)",
+      "Bash(python3:*)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}

@@ -46,7 +46,10 @@ async def run_workflow_async(config: Dict[str, Any]) -> AgentState:
     """Run the GitSage workflow asynchronously and return the final state."""
     initial_state: AgentState = {
         "repo_path": config["repo_path"],
-        "groq_api_key": config["groq_api_key"],
+        "aws_access_key_id": config["aws_access_key_id"],
+        "aws_secret_access_key": config["aws_secret_access_key"],
+        "aws_session_token": config.get("aws_session_token"),
+        "bedrock_region": config["bedrock_region"],
         "model": config["model"],
         "errors": [],
         "warnings": [],
@@ -74,17 +77,25 @@ def main():
     parser.add_argument(
         "--model",
         type=str,
-        choices=["meta-llama/llama-4-scout-17b-16e-instruct", "llama-3.1-8b-instant"],
-        help="LLM model to use",
-        default="llama-3.1-8b-instant",
+        help="Bedrock model ID to use (inference profile ARN or model ID)",
+        default="arn:aws:bedrock:us-east-1:557690592597:inference-profile/us.meta.llama3-1-8b-instruct-v1:0",
+    )
+    parser.add_argument(
+        "--region",
+        type=str,
+        help="AWS region for Bedrock",
+        default="us-east-1",
     )
     parser.add_argument("--verbose", action="store_true", help="Enable verbose logging")
     args = parser.parse_args()
 
     load_dotenv()
-    groq_api_key = os.getenv("GROQ_API_KEY")
-    if not groq_api_key:
-        logger.error("GROQ_API_KEY environment variable is not set")
+
+    # Validate AWS credentials
+    aws_access_key_id = os.getenv("AWS_ACCESS_KEY_ID")
+    aws_secret_access_key = os.getenv("AWS_SECRET_ACCESS_KEY")
+    if not aws_access_key_id or not aws_secret_access_key:
+        logger.error("AWS credentials are not set in .env file")
         sys.exit(1)
 
     if not args.verbose:
@@ -93,7 +104,10 @@ def main():
 
     config = {
         "repo_path": os.path.abspath(args.repo_path),
-        "groq_api_key": groq_api_key,
+        "aws_access_key_id": aws_access_key_id,
+        "aws_secret_access_key": aws_secret_access_key,
+        "aws_session_token": os.getenv("AWS_SESSION_TOKEN"),
+        "bedrock_region": args.region,
         "output_dir": args.output_dir,
         "model": args.model,
     }
